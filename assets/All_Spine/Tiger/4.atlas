@@ -1,0 +1,77 @@
+4.png
+size:348,348
+filter:Linear,Linear
+Car Body
+bounds:2,198,248,148
+offsets:1,1,250,150
+Car body up
+bounds:2,166,264,30
+offsets:1,1,266,32
+EB
+bounds:100,3,39,41
+offsets:1,1,41,43
+EB Back
+bounds:68,2,30,42
+offsets:1,1,32,44
+Ear Back
+bounds:310,167,36,34
+offsets:1,1,38,36
+Ear Front
+bounds:278,94,39,39
+offsets:1,1,41,41
+Eyball Back
+bounds:308,135,23,30
+offsets:1,1,25,32
+Eye white part
+bounds:141,3,39,41
+offsets:1,1,41,43
+Eye white part back
+bounds:268,168,33,40
+offsets:1,1,35,42
+rotate:90
+Eyeball
+bounds:278,135,28,31
+offsets:1,1,30,33
+Eyebrow
+bounds:252,203,68,16
+offsets:1,1,70,18
+Face
+bounds:2,46,132,118
+Face Shadow
+bounds:252,221,125,91
+offsets:1,1,127,93
+rotate:90
+Happy_lips
+bounds:278,83,15,9
+offsets:0,0,15,10
+Layer 159
+bounds:136,46,36,21
+offsets:1,1,38,23
+Layer 160
+bounds:333,137,28,13
+offsets:1,1,30,15
+rotate:90
+Lips
+bounds:322,207,24,12
+offsets:1,1,26,14
+Mouth
+bounds:2,2,64,42
+offsets:1,1,66,44
+Nose
+bounds:319,102,31,27
+offsets:1,1,33,29
+rotate:90
+Sad
+bounds:174,49,18,10
+offsets:0,1,18,11
+rotate:90
+Tail
+bounds:136,69,54,95
+Tyre Up part1
+bounds:192,66,98,41
+offsets:1,1,100,43
+rotate:90
+Tyre Up part2
+bounds:235,67,97,41
+offsets:1,1,99,43
+rotate:90

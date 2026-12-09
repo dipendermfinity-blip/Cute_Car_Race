@@ -1,0 +1,97 @@
+// Night: the dark over the world, with light let through where the car's headlight beam shines (a soft cone).
+// Positions are in world space (the sprite's own vertices are), set every frame by NightLights.
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: night-vs:vert
+      frag: night-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        beam: { value: [0, 0, 1, 0] }
+        beamShape: { value: [520, 20, 0.36, 0] }
+        dark: { value: [0.02, 0.03, 0.1, 0.9] }
+}%
+
+CCProgram night-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 color;
+  out vec2 uv0;
+  out vec2 worldPos;
+
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    worldPos = pos.xy;
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram night-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+
+  in vec4 color;
+  in vec2 worldPos;
+
+  #if USE_TEXTURE
+    in vec2 uv0;
+    #pragma builtin(local)
+    layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  #endif
+
+  uniform NightLight {
+    // beam: where the headlight is (x, y) and which way it points (unit x, y)
+    vec4 beam;
+    // beamShape: how far it reaches, its width at the lamp, how fast it widens (per px along), its strength (0-1)
+    vec4 beamShape;
+    // dark: the night's colour and how dark it is (alpha)
+    vec4 dark;
+  };
+
+  vec4 frag () {
+    // The headlight: a cone from the lamp, soft at its sides, fading out over the last two thirds of its reach
+    vec2 d = worldPos - beam.xy;
+    float along = dot(d, beam.zw);
+    float across = abs(dot(d, vec2(-beam.w, beam.z)));
+    float width = beamShape.y + max(0.0, along) * beamShape.z;
+    float cone = (1.0 - smoothstep(0.5, 1.0, across / width))
+               * smoothstep(-12.0, 30.0, along)
+               * (1.0 - smoothstep(beamShape.x * 0.35, beamShape.x, along));
+    cone *= beamShape.w;
+
+    float light = clamp(cone, 0.0, 1.0);
+    vec4 o = vec4(dark.rgb, dark.a * (1.0 - light));
+    // A faint warm tint in the beam
+    o.rgb = mix(o.rgb, vec3(1.0, 0.86, 0.55), cone * 0.5 * (1.0 - o.a));
+    o.a = max(o.a, cone * 0.1);
+
+    #if USE_TEXTURE
+      o.a *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0).a;
+    #endif
+    o.a *= color.a;
+    return o;
+  }
+}%

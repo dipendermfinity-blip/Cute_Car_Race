@@ -1,0 +1,22 @@
+{
+  "__version__": "1.0.6",
+  "general": {
+    "designResolution": {
+      "width": 1136,
+      "height": 640,
+      "fitHeight": true,
+      "fitWidth": false
+    }
+  },
+  "layer": [
+    {
+      "name": "UI",
+      "value": 1
+    }
+  ],
+  "physics": {
+    "gravity": {
+      "y": -10
+    }
+  }
+}

@@ -1,0 +1,92 @@
+2.png
+size:300,300
+filter:Linear,Linear
+1
+bounds:169,2,27,28
+offsets:1,1,29,30
+2
+bounds:224,46,32,29
+offsets:1,1,34,31
+3
+bounds:263,130,35,35
+offsets:1,1,37,37
+4
+bounds:141,22,26,40
+offsets:1,1,28,42
+Car Body18
+bounds:2,178,227,120
+EB back11
+bounds:225,122,36,43
+offsets:1,1,38,45
+EB front5
+bounds:165,68,38,46
+offsets:1,1,40,48
+rotate:90
+Ellipse 44 copy 4
+bounds:224,15,30,29
+offsets:1,1,32,31
+Ellipse 44 copy 5
+bounds:258,35,23,27
+offsets:1,1,25,29
+rotate:90
+Ellipse 45
+bounds:279,188,19,17
+offsets:1,1,21,19
+Ellipse 46
+bounds:158,6,14,9
+offsets:1,1,16,11
+rotate:90
+Eyeball13
+bounds:169,32,30,34
+offsets:1,1,32,36
+Eyeball7
+bounds:263,60,31,35
+offsets:1,1,33,37
+rotate:90
+Face Back12
+bounds:165,108,58,68
+Face Down15
+bounds:2,8,137,54
+offsets:1,1,139,56
+Face6
+bounds:2,64,161,112
+Layer 152
+bounds:263,93,35,35
+offsets:1,1,37,37
+Teeth
+bounds:141,2,15,18
+offsets:1,1,17,20
+Teeth2
+bounds:141,2,15,18
+offsets:1,1,17,20
+Tyre up part16
+bounds:231,207,91,53
+offsets:1,1,93,55
+rotate:90
+Tyre up part17
+bounds:231,207,91,53
+offsets:1,1,93,55
+rotate:90
+White part back14
+bounds:225,77,36,43
+offsets:1,1,38,45
+White part8
+bounds:231,167,38,46
+offsets:1,1,40,48
+rotate:90
+d_down_h_b10
+bounds:286,265,33,12
+offsets:1,1,35,14
+rotate:90
+down_h_eb4
+bounds:286,265,33,12
+offsets:1,1,35,14
+rotate:90
+d_up_h_b9
+bounds:201,28,38,21
+offsets:1,1,40,23
+rotate:90
+up_h_eb3
+bounds:201,28,38,21
+offsets:1,1,40,23
+rotate:90

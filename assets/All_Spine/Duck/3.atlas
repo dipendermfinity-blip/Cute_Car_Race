@@ -1,0 +1,65 @@
+3.png
+size:288,288
+filter:Linear,Linear
+Bhumper
+bounds:251,16,26,34
+offsets:1,1,28,36
+rotate:90
+Bhumper2
+bounds:202,7,26,35
+offsets:1,1,28,37
+Car body
+bounds:2,162,266,124
+offsets:1,1,268,126
+Car up part
+bounds:182,14,76,18
+offsets:1,1,78,20
+rotate:90
+EB
+bounds:2,2,35,41
+offsets:1,1,37,43
+Eye white part
+bounds:39,3,35,40
+offsets:1,1,37,42
+Eyeball
+bounds:76,7,30,36
+offsets:1,1,32,38
+Eyebrow_Normal
+bounds:270,202,22,8
+offsets:1,1,24,10
+rotate:90
+Eyebrow_Sad
+bounds:270,179,21,8
+offsets:1,1,23,10
+rotate:90
+Face
+bounds:2,45,108,115
+Lips down
+bounds:270,256,30,14
+offsets:1,1,32,16
+rotate:90
+Lips up
+bounds:108,7,36,20
+offsets:1,1,38,22
+rotate:90
+Tail
+bounds:130,10,44,51
+offsets:1,1,46,53
+Tyre up part1
+bounds:112,63,97,68
+offsets:1,1,99,70
+rotate:90
+Tyre up part2
+bounds:182,92,97,68
+offsets:1,1,99,70
+Up_half_eb
+bounds:230,7,35,19
+offsets:1,1,37,21
+rotate:90
+Wing
+bounds:202,44,67,46
+offsets:1,1,69,48
+down_half_eb
+bounds:270,226,28,10
+offsets:1,1,30,12
+rotate:90
