@@ -274,19 +274,20 @@ export class StuntTracker {
     /** Where praise shows: under the car (the flip and air time labels are above it). */
     static PRAISE_Y = -200;
 
-    /** Praise (e.g. clearing a Beach trench): big gold words popping in under the car, then floating up and fading. */
-    showPraise(text: string) {
+    /** Praise (e.g. clearing a Beach trench): big gold words popping in under the car, then floating up and fading
+     *  (after `hold` seconds). */
+    showPraise(text: string, hold = 0.9) {
         const y = StuntTracker.PRAISE_Y, node = this.praisePopup;
         const opacity = this.startPopup(node, text, y);
         if (!opacity) return;
         tween(node)
             .to(0.25, { scale: new Vec3(1.15, 1.15, 1) }, { easing: "backOut" })
             .to(0.12, { scale: new Vec3(1, 1, 1) })
-            .delay(0.9)
+            .delay(hold)
             .to(0.45, { position: new Vec3(0, y + 40, 0) }, { easing: "sineIn" })
             .call(() => { if (node.isValid) node.active = false; })
             .start();
-        tween(opacity).delay(1.27).to(0.45, { opacity: 0 }).start();
+        tween(opacity).delay(hold + 0.37).to(0.45, { opacity: 0 }).start();
     }
 
     private createLabel(parent: Node, text: string, size: number, color: Color, outline: Color): Node {

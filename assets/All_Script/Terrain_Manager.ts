@@ -25,6 +25,7 @@ import { Celebration } from './Celebration_Effects';
 import { DirtSpray } from './Dirt_Spray';
 import { Tutorial } from './Tutorial';
 import { WorldTime } from './World_Time';
+import { RaceOpponent, RaceHud } from './Race_Opponent';
 
 const PTM_RATIO = 32;
 /** Scenes with soft or slippery ground: tyres sliding on it scrape, they don't screech. */
@@ -557,6 +558,7 @@ export class TerrainManager extends Component {
         // Cave: a rumble and a shake, then rocks drop from above (speed up or brake to get out from under them)
         if (Global_Script.ThemeName === "Cave") this.startRockfall();
         this.levelSound = new LevelSound(this.node, Global_Script.ThemeName);
+        this.makeOpponent(uiNode);
 
         // e.g. "Jungle_Level_3"
         GoogleAdMob.getInstance().LevelStartLog(`${Global_Script.ThemeName}_Level_${Global_Script.level}`);
@@ -765,6 +767,11 @@ export class TerrainManager extends Component {
         WorldTime.tick(dt);
         this.realDt = dt;
         dt *= WorldTime.scale;
+        // The rivals and the countdown go by the physics' clock, as the player's car does (see WorldTime.install:
+        // a slow frame doesn't move the car further than 1/30 s), so a slow phone gives the rivals no head start
+        const raceDt = WorldTime.frozen ? 0 : Math.min(1 / 30, Math.max(1 / 120, this.realDt)) * Math.max(0.02, WorldTime.scale);
+        for (const r of this.rivals) r.update(raceDt);
+        this.raceHud?.update(raceDt);
         // (The car's body is part of the driver's animation: it stops with the world. See UI_Script.showDriver)
         if (this.carSkeleton) this.carSkeleton.timeScale = WorldTime.scale;
 
@@ -804,7 +811,14 @@ export class TerrainManager extends Component {
         // No tilt cap: the car rotates freely and can flip
         const currentAngleDeg = this.getBodyAngleDeg();
 
+        // On the start line until the race countdown's GO (holding the gas through it starts the car on GO)
+        const onGrid = this.raceHud?.holding ?? false, pedal = Global_Script.driveInput;
+        if (onGrid) {
+            Global_Script.driveInput = 0;
+            Global_Script.jumpRequested = false;
+        }
         this.applyDrive(dt, currentAngleDeg);
+        if (onGrid) Global_Script.driveInput = pedal;
         if (this.wind) {
             this.wind.update(dt, !this.tutorialRunning);
             this.applyWind(dt);
@@ -826,6 +840,8 @@ export class TerrainManager extends Component {
 
         const converted = this.cachedUITransform.convertToNodeSpaceAR(new Vec3(this.carPos.x, this.carPos.y, 0));
         this.localPos.set(converted.x, converted.y, converted.z);
+        // Past the finish flag without touching it (flown over it, or blown over it by a Dunes gust): it still counts
+        if (this.finishLineX !== null && this.localPos.x > this.finishLineX + 150) this.finishHere();
 
         // Where the camera would be without the shake
         const currentCamPos = this.camera.getPosition().subtract(this.shakeOffset);
@@ -2566,7 +2582,60 @@ export class TerrainManager extends Component {
         if (!this.levelFailed) {
             GoogleAdMob.getInstance().LevelCompleteLog();
             this.celebrateFinish();
+            if (this.rivals.length) {
+                for (const r of this.rivals) r.lost();
+                this.stunts?.showPraise(`You beat ${this.rivals.map(r => r.name).join(" and ")}!`, 2.2);
+            }
         }
+    }
+
+    /** Where the finish flag stands (the level root's x), once it's there. */
+    private finishLineX: number | null = null;
+
+    /** The rival cars racing the player to the flag (see RaceOpponent): every third level, none in the others. */
+    private rivals: RaceOpponent[] = [];
+    /** The race's countdown and the player's place in it (race levels only). */
+    private raceHud: RaceHud | null = null;
+
+    private makeOpponent(uiNode: Node | null) {
+        const terrain = this.node;
+        // The level's own x is the ground's (this node's) x less this (see placeGround)
+        const shift = () => this.spawnX - this.globalTerrainX;
+        this.rivals = RaceOpponent.createRivals({
+            root: this.node.parent,
+            playerCar: this.carNode,
+            playerBody: this.car,
+            ui: uiNode,
+            camera: this.cachedCam,
+            uiCamera: this.uiCam,
+            topSpeed: this.tuning.topSpeed,
+            jumpSpeed: this.tuning.jumpSpeed,
+            airGravityScale: this.tuning.airGravityScale,
+            groundAt: (x: number) => {
+                const t = terrain.position, s = terrain.scale;
+                const h = this.groundHeightAt((x - t.x) / s.x);
+                return h === null ? null : t.y + h * s.y;
+            },
+            worldX: (x: number) => (x - terrain.position.x) / terrain.scale.x - shift(),
+            rootX: (wx: number) => terrain.position.x + (wx + shift()) * terrain.scale.x,
+            plannedGround: (wx: number) => terrain.position.y + worldHeight(wx) * terrain.scale.y,
+            deckAt: (x: number) => this.bridgeAt((x - terrain.position.x) / terrain.scale.x) !== null,
+            ended: () => this.gameEnded,
+            onWon: (rival: RaceOpponent) => this.rivalWon(rival),
+        });
+        if (this.rivals.length && uiNode) this.raceHud = new RaceHud(uiNode, this.rivals, this.uiCam, () => this.gameEnded,
+            this.finishFlag?.data?.getComponent(Sprite)?.spriteFrame ?? null);
+        if (this.tutorialRunning) for (const r of this.rivals) r.hold();
+        else this.raceHud?.startCountdown();
+    }
+
+    /** A rival reached the flag first: the level is lost (the same ending as running out of road). */
+    private rivalWon(winner: RaceOpponent) {
+        if (this.gameEnded) return;
+        this.levelFailed = true;
+        for (const r of this.rivals) if (r !== winner) r.lost();
+        this.stunts?.showPraise(`${winner.name} won the race!`, 2.2);
+        this.finishHere();
     }
 
     /**
@@ -2848,6 +2917,8 @@ export class TerrainManager extends Component {
     /** The tutorial is over: the level starts here, as if from its start (distance, spawns). */
     endTutorial() {
         this.tutorialRunning = false;
+        for (const r of this.rivals) r.release();
+        this.raceHud?.startCountdown();
         this.planSnowmen();
         this.setLeanAssist(false);
         this.kmStartX = this.car.worldPosition.x;
@@ -3018,6 +3089,8 @@ export class TerrainManager extends Component {
 
             starNode.addChild(flagNode);
             flagNode.setPosition(flatX, 0);
+            if (!this.levelFailed) for (const r of this.rivals) r.setFinish(flagNode);
+            this.finishLineX = this.node.parent.inverseTransformPoint(new Vec3(), flagNode.worldPosition).x;
         }, 0)
     }
 
@@ -3054,7 +3127,8 @@ export class TerrainManager extends Component {
         let spriteName = sprite.spriteFrame.name;
 
         if (spriteName === "Flag") {
-            this.finishHere();
+            // (Not again once the level is over: the rival may have got there first)
+            if (!this.gameEnded) this.finishHere();
 
         } else if (spriteName === "Star_Popup") {
             const spot = this.itemSpot(obstacleNode);
