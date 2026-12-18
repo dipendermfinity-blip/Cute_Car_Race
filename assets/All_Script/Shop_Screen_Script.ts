@@ -3,6 +3,7 @@ import { Global_Script } from './Global_Script';
 import { GoogleAdMob } from './GoogleAdMob';
 import { Audio_Script } from './Audio_Script';
 import { Billing } from './Billing';
+import { Remove_Ads_Popup_Script } from './Remove_Ads_Popup_Script';
 
 const { ccclass, property } = _decorator;
 
@@ -82,6 +83,7 @@ export class Shop_Screen_Script extends Component {
                 let stored = gameData ? JSON.parse(gameData) : {};
                 stored.RemoveAdState = true;
                 localStorage.setItem("gameData", JSON.stringify(stored));
+                game.emit(Remove_Ads_Popup_Script.EVENT_REMOVED);
 
                 applyRemoved();
             }
@@ -226,5 +228,7 @@ export class Shop_Screen_Script extends Component {
         this.node.getChildByName("Star_Pack_4").setPosition(104.867, -144.855, 0);
 
         localStorage.setItem("gameData", JSON.stringify(obj));
+        // (The separate Remove Ads button hides too)
+        game.emit(Remove_Ads_Popup_Script.EVENT_REMOVED);
     }
 }
